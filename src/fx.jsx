@@ -49,7 +49,8 @@ export function Hearts({ count = 18, loop }) {
   ))}</div>;
 }
 
-// Plays public/music.mp3 if you add one, otherwise a soft generated music box
+// Plays these files from the public folder in order, then repeats.
+const PLAYLIST = ['venus.mp3', 'hong-kong.mp3', 'shinobi.mp3'];
 export function Music({ hold }) {
   const [on, setOn] = useState(false);
   const r = useRef({});
@@ -68,12 +69,25 @@ export function Music({ hold }) {
       o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 1.7);
     }, 420);
   };
-  const start = () => {
-    const a = r.current.audio || (r.current.audio = new Audio('music.mp3'));
-    a.loop = true; a.volume = .45;
-    a.play().catch(() => r.current.audio && synth());
+  const play = () => r.current.audio.play().catch((e) => { if (e.name === 'NotAllowedError') synth(); });
+  const next = () => {
+    r.current.track = (r.current.track + 1) % PLAYLIST.length;
+    r.current.audio.src = PLAYLIST[r.current.track];
+    if (r.current.on) play();
   };
-  useEffect(() => { if (on && !hold) start(); else stop(); return stop; }, [on, hold]);
+  const start = () => {
+    if (r.current.fails >= PLAYLIST.length) return synth();
+    if (!r.current.audio) {
+      const a = (r.current.audio = new Audio(PLAYLIST[0]));
+      r.current.track = 0; r.current.fails = 0; a.volume = .45;
+      a.onplaying = () => { r.current.fails = 0; };
+      a.onended = next;
+      // A missing song is skipped. If none of them load, fall back to the music box.
+      a.onerror = () => { if (++r.current.fails < PLAYLIST.length) next(); else if (r.current.on) synth(); };
+    }
+    play();
+  };
+  useEffect(() => { r.current.on = on && !hold; if (on && !hold) start(); else stop(); return stop; }, [on, hold]);
   return <button className="music" onClick={() => {
     r.current.ctx ||= new (window.AudioContext || window.webkitAudioContext)();
     r.current.ctx.resume(); // must happen during the tap on iPhones

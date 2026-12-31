@@ -6,12 +6,12 @@ import { Img, Modal, FileButton, Painter, Letter, useSrc, shrink, upload } from 
 const TARGET = Date.parse('2027-01-01T00:00:00+08:00');
 const ACTS = [
   ['🍪', 'Sweet Little Moments', "Let's Make Something Sweet!", ["Let's make Graham and bake some cookies together! It doesn't matter if they're perfect. What matters is that we made them together."], 'A picture of us making Graham or baking cookies'],
-  ['🌳', 'Our Little Tree', "Let's Grow Something Together.", ["Let's create a digital artwork together. Our task is to paint a simple tree.", 'This tree represents our relationship. Just like a real tree, our love needs patience, care, time, and effort to grow.', 'Every branch represents a memory. Every leaf represents a moment. And every year, I hope we continue growing together.'], 'A picture of us creating our artwork together'],
-  ['🎬', 'Movie Night', 'A Cozy Night Together.', ["Let's watch a movie, eat leche flan, enjoy our favorite foods, and just spend time together. No rush, no distractions. Just us."], 'A picture of our movie night'],
-  ['👕❤️', 'Matching Colors', 'Matching With My Favorite Person.', ["Let's wear matching or coordinated couple-colored shirts and take pictures together. A simple outfit, but a special memory."], 'Our couple outfit picture'],
+  ['🌳', 'Our Little Tree', "Let's Grow Something Together.", ["Let's create a digital artwork together. Our task is to paint a simple tree.", 'This tree represents our relationship. Just like a real tree, our love needs patience, care, time, and effort to grow.'], 'A picture of us creating our artwork together'],
+  ['🎬', 'Movie Night', 'A Cozy Night Together.', ["Let's watch a movie, eat leche flan, enjoy our favorite foods, and just spend time together."], 'A picture of our movie night'],
+  ['👕❤️', 'Matching Colors', 'Matching With My Favorite Person.', ["Let's wear matching or coordinated couple-colored shirts and take pictures together."], 'Our couple outfit picture'],
   ['🎆', 'A Little Spark in the Sky', "Let's Welcome the New Year Together.", ["Let's buy some simple fireworks and enjoy the beautiful lights together at Loma, a peaceful place where we can appreciate the moment."], 'A picture from our fireworks moment'],
-  ['🥂', 'A Message for Our Future Selves', 'A Promise to Our Future Selves.', ["Let's bring our favorite drinks, Smirnoff, and spend some quiet time together at Loma.", "We'll bring a Pentel pen and write a heartfelt message to our future selves.", 'It will be a secret message, hidden away for both of us to discover in the future.', "This message is not just about the happy moments. It's about remembering why we chose each other.", 'Even when life gets difficult, when misunderstandings happen, or when we have disagreements, I hope this message reminds us of the love we have today.', "A little reminder to never forget how far we've come, and why we started."], 'A picture of us writing or preparing our future message'],
-  ['🎥', 'Our Story, Our Memories', 'One Last Thing Before the Year Ends.', ['Before we welcome another year, I want you to watch something.', "I made a special video containing our memories, our adventures, our random moments, and all the beautiful things we've experienced together.", 'Every picture and every clip tells a little part of our story.', 'This is my reminder that every moment with you means something to me.'], 'A photo of us, after watching the video'],
+  ['🥂', 'A Message for Our Future Selves', 'A Promise to Our Future Selves.', ["Let's bring our favorite drinks, Smirnoff, and spend some quiet time together at Loma.", "We'll bring a Pentel pen and write a heartfelt message to our future selves.", 'It will be a secret message, hidden away for both of us to discover in the future.', "This message is not just about the happy moments. It's about remembering why we chose each other.", 'Even when life gets difficult, when misunderstandings happen, or when we have disagreements, I hope this message reminds us of the love we have today.'], 'A picture of us writing or preparing our future message'],
+  ['🎥', 'Our Story, Our Memories', 'One Last Thing Before the Year Ends.', ['Before we welcome another year, I want you to watch something.', "I made a special video containing our memories, our adventures, our random moments, and all the beautiful things we've experienced together."], 'A photo of us, after watching the video'],
 ];
 const done = (s, i) => !!s['photo' + i] && (i !== 7 || !!s.watched);
 
@@ -57,20 +57,16 @@ function Card({ i, s, put, view, celebrate, setPlaying }) {
   </article>;
 }
 
-function Question({ n, s, put }) {
-  const [q, lead, clue] = n === 1
-    ? ['Do you love me?', 'Well, I have something waiting for you...', 'Look behind the TV. 👀']
-    : ['Can you be my girlfriend?', "There's one more little surprise waiting for you...", 'Look under the bed. 🎁'];
-  const answer = s['q' + n];
+function Question({ s, put }) {
   return <div className="letter rise">
-    <p className="chapter">Question {n}</p><h2>{q}</h2>
-    {!answer ? <div className="row">
-      <button className="btn" onClick={() => put({ ['q' + n]: 'yes' })}>YES ❤️</button>
-      <button className="btn" onClick={() => put({ ['q' + n]: 'no' })}>NO 🤍</button>
+    <h2>Can you be my girlfriend?</h2>
+    {!s.q2 ? <div className="row">
+      <button className="btn" onClick={() => put({ q2: 'yes' })}>YES ❤️</button>
+      <button className="btn" onClick={() => put({ q2: 'no' })}>NO 🤍</button>
     </div> : <>
-      <p className="rise">{lead}</p>
-      <p className="clue">{clue}</p>
-      {s['found' + n] ? <p>Found it ❤️</p> : <button className="btn late" onClick={() => put({ ['found' + n]: true })}>I FOUND IT! ❤️</button>}
+      <p className="rise">There's one more little surprise waiting for you...</p>
+      <p className="clue">Look under the bed. 🎁</p>
+      {s.found2 ? <p>Found it ❤️</p> : <button className="btn late" onClick={() => put({ found2: true })}>I FOUND IT! ❤️</button>}
     </>}
   </div>;
 }
@@ -98,7 +94,7 @@ export default function App() {
   const tap = (patch) => put(patch).catch(() => {});
   const count = ACTS.filter((_, k) => done(s, k + 1)).length;
   const all = count === 7 || !!s.unlocked;
-  const final = all && s.q1 && s.q2 && s.found1 && s.found2;
+  const final = all && s.q2 && s.found2;
 
   return <>
     <Sky party={page === 'final'} />
@@ -131,9 +127,8 @@ export default function App() {
 
       {page === 'surprise' && all && <main className="center open">
         <h1>Hey, my love...</h1>
-        <p className="sub">Before we end this year, I have two little questions for you.<br />There are no wrong answers. Just answer honestly.</p>
-        <Question n={1} s={s} put={tap} />
-        {s.found1 && <Question n={2} s={s} put={tap} />}
+        <p className="sub">Before we end this year, I have one little question for you.<br />There are no wrong answers. Just answer honestly.</p>
+        <Question s={s} put={tap} />
         {final && <button className="btn big rise" onClick={() => setPage('final')}>One last page… ✨</button>}
         <button className="link" onClick={() => setPage('list')}>← Our memories</button>
       </main>}
@@ -146,12 +141,10 @@ export default function App() {
           {s.tree && <figure style={{ '--r': '4deg', animationDelay: '1.75s' }}><Img refx={s.tree} alt="Our little tree" /><figcaption>🌳 Our little tree</figcaption></figure>}
         </div>
         <div className="letter message">
-          <p>Another year is about to begin, and I just want you to know how grateful I am to have you in my life.</p>
-          <p>Thank you for every laugh, every adventure, every random moment, and every memory we've created together.</p>
-          <p>I don't know exactly what the next year will bring, but I hope we continue making memories, growing together, learning together, and choosing each other every single day.</p>
-          <p>I hope that little tree we painted reminds us that love is something we build and nurture together.</p>
-          <p>Here's to more adventures, more laughter, more food, more pictures, more dreams, and more years together.</p>
-          <p>I love you, babe.</p><p>Happy New Year! ❤️</p>
+          <p>hello mika, happy new year, babe.</p>
+          <p>bago tayo pumasok sa bagong taon, gusto ko lang magpasalamat. sobrang thankful ako na nakilala kita. salamat sa mga warm mong hug sa malamig na byahe, sa mga bonding natin sa kwarto, sa mga sundo ko sa school nyo, sa mga deeptalks natin ng 2am, mga kiss at mainit na hug at sa araw-araw mong updates. hindi ko makakalimutan yung gabi sa caferoo nung niligawan kita. isa yun sa pinaka memorable na nangyari sa buhay ko, doon ko nafeel na sobrang totoo na ng feelings ko babe.</p>
+          <p>aaminin ko, natatakot akong masaktan ulit at mawala ka. pero handa akong i-risk lahat para sa'yo. sana ngayong taon, sabay nating malampasan lahat at sabay tayong mag-success.</p>
+          <p>i love you, baby. love na love kita.</p>
         </div>
         {s.video && <button className="btn big" onClick={() => setReplay(true)}>PLAY OUR MEMORIES AGAIN</button>}
         <button className="link" onClick={() => setPage('list')}>← Our memories</button>

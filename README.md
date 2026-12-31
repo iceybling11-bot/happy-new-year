@@ -16,7 +16,7 @@ Give her the link WITHOUT ?test.
 ## Before you give it to her
 - Upload a test photo in ?test on your phone, then check it shows on another phone.
 - Video: MP4 (H.264), under 50 MB. 720p is a good size. Play it on her phone type.
-- Optional song: put an MP3 named music.mp3 in ready-to-upload, then upload the folder again.
+- Optional song: put an MP3 named venus.mp3, hong-kong.mp3 and shinobi.mp3 in ready-to-upload, then upload the folder again.
 - Hide the gifts: behind the TV, and under the bed.
 
 ## Good to know
